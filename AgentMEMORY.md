@@ -1,6 +1,6 @@
 # AgentMEMORY — BetterNotes
 
-Aktualizováno: 2026-11-18 10:17
+Aktualizováno: 2026-12-09 09:34
 
 ## Cíl repa
 Offline zápisník na Android (Next.js export + Capacitor). Poznámky v telefonu, checklisty
@@ -20,6 +20,8 @@ přes OTA (bez přeinstalace APK).
 - 2026-11-18: přestavba ve stylu systémových Poznámek (Xiaomi): kompaktní karty v seznamu
   (2 řádky, ~70 px, vejde se ~7), kategorie nahoře bez posouvání do boku, vlastní kategorie,
   lišta editoru bez posouvání do boku (checkbox vždycky vidět).
+- 2026-12-09: výzva k záloze („jen v tomhle telefonu") se přihlášenému neukazuje (bug z červené
+  poznámky „BN bugs" v DB). Varování o selhaném ukládání zůstává vždy.
 
 ## Rozhodnutí a poznámky
 - **Kategorie = štítky** (`note.tags` + `#hashtagy` v textu). Žádná změna datového modelu ani
@@ -34,9 +36,16 @@ přes OTA (bez přeinstalace APK).
 - **Past:** Python na Windows zapisuje CRLF, repo je LF. Při úpravách skriptem používat
   `open(..., newline='')`, jinak je diff přes celý soubor.
 
+- **Úkoly uživatele** žijí jako červené (tón `rose`) poznámky v jeho BetterNotes účtu. Přečíst je jde
+  jen po jeho přihlášení v panelu prohlížeče (dev server), pak z `localStorage["betternotes:state"]`.
+  Heslo za něj nezadávat (ostrá DB).
+- Stav sync je `off` i prvních pár sekund po startu (první sync jede až po `AUTO_SEND_DELAY`);
+  kdo potřebuje vědět „je přihlášený", ať se ptá `currentAccount()`.
+
 ## Další kroky
 - Hromadné zařazení vybraných poznámek do kategorie (lišta výběru) — zatím není.
 - Přejmenování kategorie — zatím není.
 
 ## Log
 - 2026-11-18 10:17 — redesign podle Xiaomi Poznámek (kompaktní karty, kategorie, lišta editoru) → hotovo, OTA 2026.11.18.09.16
+- 2026-12-09 09:34 — oprava bugů z červené poznámky BN bugs → banner zálohy skrytý přihlášenému; „karty pod lištou" nebyl bug (seznam jen pokračoval). OTA 2026.12.09.08.33
