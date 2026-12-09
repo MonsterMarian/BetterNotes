@@ -1,6 +1,6 @@
 # AgentMEMORY — BetterNotes
 
-Aktualizováno: 2026-12-09 09:34
+Aktualizováno: 2026-12-09 11:12
 
 ## Cíl repa
 Offline zápisník na Android (Next.js export + Capacitor). Poznámky v telefonu, checklisty
@@ -23,6 +23,9 @@ přes OTA (bez přeinstalace APK).
 - 2026-12-09: výzva k záloze („jen v tomhle telefonu") se přihlášenému neukazuje (bug z červené
   poznámky „BN bugs" v DB). Varování o selhaném ukládání zůstává vždy. Prázdná obrazovka
   přihlášenému neříká „Bez účtu… data zůstávají v telefonu".
+- 2026-12-09: dlouhý text bez mezer nevyjede z obrazovky (0fa4fab): `overflow-wrap:anywhere` na `body`,
+  nadpis poznámky je víceřádkové pole, které roste, hláška „Nic pro …“ zkracuje dotaz, e-mail v Účtu se zalomí.
+  Před/po snímky všech polí: `../dlouhe-texty/dlouhe-texty-pred-po.md` (mimo repo).
 
 ## Rozhodnutí a poznámky
 - **Kategorie = štítky** (`note.tags` + `#hashtagy` v textu). Žádná změna datového modelu ani
@@ -51,3 +54,4 @@ přes OTA (bez přeinstalace APK).
 ## Log
 - 2026-11-18 10:17 — redesign podle Xiaomi Poznámek (kompaktní karty, kategorie, lišta editoru) → hotovo, OTA 2026.11.18.09.16
 - 2026-12-09 09:34 — oprava bugů z červené poznámky BN bugs → banner zálohy skrytý přihlášenému; „karty pod lištou" nebyl bug (seznam jen pokračoval). OTA 2026.12.09.08.33
+- 2026-12-09 11:12 — „oprav všude, kde jde napsat obří string, před/po screenshoty“ → 4 pole opravená (nadpis, psaní nadpisu, hledání, e-mail), 4 beze změny. OTA 2026.12.09.10.11
