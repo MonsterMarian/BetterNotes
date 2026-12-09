@@ -3,10 +3,16 @@
 import * as React from "react";
 import { Cloud as CloudCheck, CloudAlert, CloudUpload } from "lucide-react";
 import { getOffStatus, getSyncStatus, subscribeSync, type SyncStatus } from "@/lib/sync";
+import { hasStoredSession } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 export function useSyncStatus(): SyncStatus {
   return React.useSyncExternalStore(subscribeSync, getSyncStatus, getOffStatus);
+}
+
+/** Je v zařízení přihlášení? Přepočítá se s každou změnou synchronizace (přihlášení, odhlášení). */
+export function useSignedIn(): boolean {
+  return React.useSyncExternalStore(subscribeSync, hasStoredSession, () => false);
 }
 
 function time(iso: string): string {

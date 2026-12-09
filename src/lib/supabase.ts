@@ -41,6 +41,21 @@ export function isSupabaseConfigured(): boolean {
   return supabaseUrl().length > 0 && SUPABASE_ANON_KEY.length > 0;
 }
 
+/**
+ * Je v zařízení uložené přihlášení? Synchronně a bez sítě - `getSession` na
+ * prošlém tokenu čeká na obnovení, a tak by se texty „jen v telefonu" ukázaly
+ * a po chvíli zmizely. Klíč skládá supabase-js stejně (`defaultStorageKey`).
+ */
+export function hasStoredSession(): boolean {
+  if (typeof window === "undefined" || !isSupabaseConfigured()) return false;
+  try {
+    const ref = new URL(supabaseUrl()).hostname.split(".")[0];
+    return window.localStorage.getItem(`sb-${ref}-auth-token`) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Zadaná adresa se uloží a zahodí se klient postavený nad tou starou. */
 export function setSupabaseUrl(raw: string): void {
   setPrefs({ supabaseUrl: normalizeSupabaseUrl(raw) });

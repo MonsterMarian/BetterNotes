@@ -20,7 +20,7 @@ import { SwipeToDelete } from "./swipe-to-delete";
 import { BackupBanner } from "@/components/home/backup-banner";
 import { ALL_FILTER, FilterChips, isFiltered, type HomeFilter } from "@/components/home/filter-chips";
 import { HomeMenu } from "@/components/home/home-menu";
-import { SyncIcon } from "@/components/sync-status";
+import { SyncIcon, useSignedIn } from "@/components/sync-status";
 import { SelectionBar } from "@/components/home/selection-bar";
 import { TemplateSheet } from "@/components/home/template-sheet";
 import { Button } from "@/components/ui/button";
@@ -165,6 +165,7 @@ export function NotesList({ initialTag = null }: { initialTag?: string | null })
   const { view, order, categories } = usePrefs();
   const swipe = useSwipeActions();
   const scrolled = useScrolled();
+  const signedIn = useSignedIn();
 
   const [query, setQuery] = React.useState("");
   const [filter, setFilter] = React.useState<HomeFilter>(() =>
@@ -289,7 +290,11 @@ export function NotesList({ initialTag = null }: { initialTag?: string | null })
         <EmptyState
           shape="cookie"
           title="Hlavu máš na nápady, ne na jejich pamatování."
-          description="Bez účtu. Bez limitů. Tvoje data zůstávají v telefonu."
+          description={
+            signedIn
+              ? "Bez limitů. Poznámky máš v telefonu i v účtu."
+              : "Bez účtu. Bez limitů. Tvoje data zůstávají v telefonu."
+          }
           actions={
             <>
               {shopping ? (

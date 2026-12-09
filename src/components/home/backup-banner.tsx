@@ -7,38 +7,21 @@ import { useStore } from "@/components/providers/store-provider";
 import { setPrefs, usePrefs } from "@/components/providers/use-prefs";
 import { exportBackup, needsBackupNudge } from "@/lib/backup";
 import { noteCount } from "@/lib/notes";
-import { useSyncStatus } from "@/components/sync-status";
-import { isSupabaseConfigured } from "@/lib/supabase";
-import { currentAccount } from "@/lib/sync";
+import { useSignedIn } from "@/components/sync-status";
 
 /**
  * Upozornění nad seznamem: selhané ukládání, nebo dlouho žádná záloha.
- * Poznámky leží jen v telefonu, takže tohle je jediné místo, kde se
- * uživatel dozví, že o ně může přijít - dřív, než se to stane.
+ * Nepřihlášenému leží poznámky jen v telefonu, takže tohle je jediné místo,
+ * kde se dozví, že o ně může přijít - dřív, než se to stane.
  */
 export function BackupBanner() {
   const { state, saveFailed } = useStore();
   const prefs = usePrefs();
   const [busy, setBusy] = React.useState(false);
-  const sync = useSyncStatus();
-  // null = ještě nevíme; přihlášenému leží poznámky i v databázi, výzva by lhala.
-  const [signedIn, setSignedIn] = React.useState<boolean | null>(null);
+  // Přihlášenému leží poznámky i v databázi, výzva „jen v telefonu" by lhala.
+  const signedIn = useSignedIn();
 
-  // Stav synchronizace se zapne až pár sekund po startu, proto se ptá na session
-  // hned a znovu při každé změně (přihlášení, odhlášení).
-  React.useEffect(() => {
-    if (!isSupabaseConfigured()) return setSignedIn(false);
-    let alive = true;
-    currentAccount().then(
-      (a) => alive && setSignedIn(a !== null),
-      () => alive && setSignedIn(false),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [sync.kind]);
-
-  const nudge = !saveFailed && signedIn === false && needsBackupNudge(prefs, noteCount(state));
+  const nudge = !saveFailed && !signedIn && needsBackupNudge(prefs, noteCount(state));
   if (!saveFailed && !nudge) return null;
 
   const backup = async () => {
