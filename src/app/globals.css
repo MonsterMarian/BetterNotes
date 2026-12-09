@@ -237,6 +237,12 @@
     /* Modrý záblesk pod prstem prozradí web na první dotek. */
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
+    /*
+     * Pojistka pro cokoli, co napíše uživatel: slovo delší než řádek se zalomí,
+     * místo aby vyjelo z obrazovky. Kde se má text vejít na řádek, řeší to
+     * `truncate`/`line-clamp` - na ty tohle nemá vliv.
+     */
+    overflow-wrap: anywhere;
     /* Přepnutí motivu se přelije, neskočí. */
     transition:
       background-color var(--dur-effects) var(--effects),

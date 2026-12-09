@@ -349,11 +349,12 @@ export function NoteDetail({
       />
 
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-4">
-        <input
+        <TitleField
           value={note.title}
           onChange={(e) => {
             record();
-            update(note.id, { title: e.target.value });
+            // Nadpis je jeden odstavec: vložený text s konci řádků se slije do mezer.
+            update(note.id, { title: e.target.value.replace(/\s*\n\s*/g, " ") });
           }}
           onKeyDown={(e) => {
             if (e.key !== "Enter") return;
@@ -363,7 +364,7 @@ export function NoteDetail({
           placeholder={note.day ? dayTitle(note.day) : "Nadpis"}
           aria-label="Nadpis poznámky"
           enterKeyHint="next"
-          className="emph w-full bg-transparent text-headline-md text-on-surface outline-none placeholder:text-on-surface-variant/60"
+          className="emph block w-full resize-none overflow-hidden bg-transparent text-headline-md text-on-surface outline-none placeholder:text-on-surface-variant/60"
         />
 
         <NoteBody
@@ -479,4 +480,25 @@ export function NoteDetail({
       ) : null}
     </div>
   );
+}
+
+/**
+ * Nadpis na tolik řádků, kolik potřebuje: v jednořádkovém poli by dlouhý
+ * nadpis utekl za okraj a nešel přečíst. Výška se dopočítá z obsahu
+ * (i po otočení telefonu, kdy se změní šířka).
+ */
+function TitleField(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const ref = React.useRef<HTMLTextAreaElement>(null);
+  const fit = React.useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, []);
+  React.useLayoutEffect(fit, [props.value, fit]);
+  React.useEffect(() => {
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [fit]);
+  return <textarea ref={ref} rows={1} {...props} />;
 }

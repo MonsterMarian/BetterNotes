@@ -42,6 +42,11 @@ import type { Note } from "@/lib/types";
 
 const SEARCH_HINTS = ["Hledat v poznámkách", "Zkus #štítek", "Hledej i bez diakritiky"];
 
+/** Dotaz do nadpisu „Nic pro …" - celý ho uživatel vidí v poli o kus výš. */
+function shortQuery(q: string): string {
+  return q.length > 40 ? `${q.slice(0, 39)}…` : q;
+}
+
 /** Kolik prvních karet po startu najíždí postupně - dál už to nikdo nevidí. */
 const INTRO_CARDS = 12;
 
@@ -249,7 +254,7 @@ export function NotesList({ initialTag = null }: { initialTag?: string | null })
       empty = (
         <EmptyState
           shape="circle"
-          title={`Nic pro „${query.trim()}“.`}
+          title={`Nic pro „${shortQuery(query.trim())}“.`}
           actions={
             <Button variant="tonal" onClick={() => setQuery("")}>
               Zrušit hledání
