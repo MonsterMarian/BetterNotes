@@ -68,16 +68,22 @@ async function uploadImages(note: Note, userId: string): Promise<string[]> {
     if (!blob) continue;
 
     const path = `${userId}/${note.id}/${name}`;
+    // Bez `upsert`: přepis by chtěl UPDATE policy, kterou bucket nemá, a padal
+    // na "new row violates row-level security policy" - celá synchronizace pak stála.
+    // Jméno fotky je jedinečné a obsah se pod ním nemění, takže "už existuje" = nahráno.
     const { error } = await db.storage.from(IMAGES_BUCKET).upload(path, blob, {
       contentType: blob.type || "image/jpeg",
-      // Opakované odeslání téže poznámky nemá spadnout na "soubor už existuje".
-      upsert: true,
     });
-    if (error) throw error;
+    if (error && !alreadyUploaded(error)) throw error;
     paths.push(path);
   }
 
   return paths;
+}
+
+/** Storage hlásí duplikát jako statusCode "409" (HTTP bývá 400). */
+function alreadyUploaded(error: { message?: string; statusCode?: string; status?: number }): boolean {
+  return error.statusCode === "409" || error.status === 409 || /already exists/i.test(error.message ?? "");
 }
 
 /** Řádek fronty tak, jak ho čeká `supabase/schema.sql`. */

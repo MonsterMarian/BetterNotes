@@ -1,6 +1,6 @@
 # AgentMEMORY — BetterNotes
 
-Aktualizováno: 2026-12-10 10:10
+Aktualizováno: 2026-12-10 12:40
 
 ## Cíl repa
 Offline zápisník na Android (Next.js export + Capacitor). Poznámky v telefonu, checklisty
@@ -17,6 +17,7 @@ přes OTA (bez přeinstalace APK).
   `{ version: 2, notes: [...] }` a obnovit stránku.
 
 ## Hotovo
+- 2026-12-10: synchronizace stála na „new row violates row-level security policy“ - fotky se nahrávaly s `upsert: true`, bucket `note-images` nemá UPDATE policy, takže znovu odeslaná poznámka s fotkou zastavila celý sync. Teď bez upsertu a duplikát (409) = nahráno (jméno fotky je jedinečné, obsah se nemění). DB policy beze změny.
 - 2026-12-10: z galerie jde vybrat víc obrázků najednou (dřív jen jeden). V telefonu `Camera.pickImages` (zastaralé, ale umí ho i starší APK; `chooseFromGallery` je až od pluginu 8.1), fotka se čte přes `fetch(webPath)`; v prohlížeči `input.multiple`. Fotky jdou pod sebe v pořadí výběru (`insertImageMarkers`). Vyfotit = dál jedna. V telefonu NEOVĚŘENO.
 - 2026-11-18: přestavba ve stylu systémových Poznámek (Xiaomi): kompaktní karty v seznamu
   (2 řádky, ~70 px, vejde se ~7), kategorie nahoře bez posouvání do boku, vlastní kategorie,
@@ -29,6 +30,7 @@ přes OTA (bez přeinstalace APK).
   Před/po snímky všech polí: `../dlouhe-texty/dlouhe-texty-pred-po.md` (mimo repo).
 
 ## Rozhodnutí a poznámky
+- **Ladění v telefonu:** BN je release APK (není debuggable, WebView bez DevTools) → do dat nejde. Stav ukáže Nastavení → Účet a databáze (chyba syncu) a O aplikaci (verze balíku); čte se `adb exec-out screencap`. `adb shell input swipe/keyevent` na Redmi od 2026-12-10 funguje a uživatel chce, ať posouvám sám.
 - **Kategorie = štítky** (`note.tags` + `#hashtagy` v textu). Žádná změna datového modelu ani
   synchronizace. Ručně založené prázdné kategorie žijí v `prefs.categories` (localStorage,
   jdou i do zálohy). Smazat jde jen prázdná ručně založená kategorie (tlačítko v prázdném stavu).
@@ -57,3 +59,4 @@ přes OTA (bez přeinstalace APK).
 - 2026-12-09 09:34 — oprava bugů z červené poznámky BN bugs → banner zálohy skrytý přihlášenému; „karty pod lištou" nebyl bug (seznam jen pokračoval). OTA 2026.12.09.08.33
 - 2026-12-09 11:12 — „oprav všude, kde jde napsat obří string, před/po screenshoty“ → 4 pole opravená (nadpis, psaní nadpisu, hledání, e-mail), 4 beze změny. OTA 2026.12.09.10.11
 - 2026-12-10 10:10 — „dřív šel nahrát jen jeden obrázek“ → víc fotek z galerie najednou, OTA 2026.12.10.09.09
+- 2026-12-10 12:40 — „pořád píše jen v tomhle zařízení“ → banner už v telefonu není (verze 09.09 běží), ale sync padal na RLS u fotek; opraveno, OTA 2026.12.10.11.39

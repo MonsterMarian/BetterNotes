@@ -28,8 +28,13 @@ let failOn: string | null = null;
 /** Databáze bez migrace: `upsert` na `note_id` v ní ještě nemá o co se opřít. */
 let missingNoteId = false;
 
+/** Fotky, které v telefonu existují (ostatní imageBlob vrátí null). */
+const localImages = new Set<string>();
+/** Úložiště fotek: cesty, které už tam leží. */
+const stored = new Set<string>();
+
 vi.mock("./images", () => ({
-  imageBlob: async () => null,
+  imageBlob: async (name: string) => (localImages.has(name) ? new Blob(["x"], { type: "image/jpeg" }) : null),
   readImage: async () => null,
   storeImage: async () => {},
 }));
@@ -44,6 +49,20 @@ vi.mock("./supabase", () => ({
   friendlyError: (e: unknown) => (e instanceof Error ? e.message : String(e)),
   supabase: () => ({
     auth: { getSession: async () => ({ data: { session: { user: { id: "u1" } } } }) },
+    // Jako bucket note-images: INSERT policy ano, UPDATE ne - přepis existující
+    // fotky (upsert) RLS odmítne, obyčejné nahrání vrátí duplikát.
+    storage: {
+      from: () => ({
+        upload: async (path: string, _blob: Blob, options?: { upsert?: boolean }) => {
+          if (!stored.has(path)) {
+            stored.add(path);
+            return { error: null };
+          }
+          if (options?.upsert) return { error: { message: "new row violates row-level security policy" } };
+          return { error: { message: "The resource already exists", statusCode: "409" } };
+        },
+      }),
+    },
     from: () => ({
       insert: async (row: FakeRow) => {
         if (row.title === failOn) return { error: new Error("Server odmítl řádek.") };
@@ -231,6 +250,17 @@ describe("opakované odeslání téže poznámky", () => {
     expect(inserted).toHaveLength(1);
     expect(inserted[0].title).toBe("Nákup");
     expect((inserted[0] as unknown as { body: string }).body).toBe("mléko, chleba");
+  });
+
+  it("znovu odeslaná poznámka s fotkou nespadne na RLS - fotka už je nahraná", async () => {
+    localImages.add("img_a.jpg");
+    stored.clear();
+    const first = await sendNote(note({ id: "n1", title: "S fotkou", images: ["img_a.jpg"] }));
+    const again = await sendNote(note({ id: "n1", title: "S fotkou", text: "upraveno", images: ["img_a.jpg"] }));
+
+    expect(first).toEqual({ ok: true, images: 1 });
+    expect(again).toEqual({ ok: true, images: 1 });
+    expect(inserted[0].title).toBe("S fotkou");
   });
 
   it("dvě různé poznámky zůstanou dvě", async () => {
