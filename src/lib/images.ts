@@ -209,16 +209,46 @@ export async function listImages(): Promise<string[]> {
 }
 
 /**
- * Vyfotí nebo vybere obrázek a rovnou ho uloží.
+ * Vyfotí jeden obrázek, nebo jich vybere z galerie víc, a rovnou je uloží (jména v pořadí výběru).
  *
  * V prohlížeči Capacitor Camera bez PWA elementů spadne, takže se sáhne po
  * obyčejném `<input type=file>`. Bez toho by se appka nedala vyzkoušet jinde
  * než v telefonu.
  */
-export async function capturePhoto(source: PhotoSource): Promise<string | null> {
-  const dataUrl = isNative() ? await nativePhoto(source) : await filePickerPhoto();
-  if (!dataUrl) return null;
-  return saveImage(dataUrl);
+export async function capturePhotos(source: PhotoSource): Promise<string[]> {
+  const dataUrls = !isNative()
+    ? await filePickerPhotos(source === "gallery")
+    : source === "gallery"
+      ? await galleryPhotos()
+      : [await nativePhoto(source)];
+  const names: string[] = [];
+  // Po jedné: deset fotek naráz by v telefonu držel v paměti všechny dataURL zároveň.
+  for (const dataUrl of dataUrls) if (dataUrl) names.push(await saveImage(dataUrl));
+  return names;
+}
+
+/**
+ * Víc fotek z galerie najednou. `pickImages` je v pluginu 8 zastaralý, ale umí ho
+ * každé APK; nástupce `chooseFromGallery` je až od 8.1 a starší APK v telefonu by ho neznalo.
+ * shortcut: přejít na chooseFromGallery, až pickImages z pluginu zmizí.
+ */
+async function galleryPhotos(): Promise<(string | null)[]> {
+  const { photos } = await Camera.pickImages({ quality: 85, correctOrientation: true });
+  const out: (string | null)[] = [];
+  for (const photo of photos) {
+    const blob = await (await fetch(photo.webPath)).blob();
+    out.push(await blobToDataUrl(blob));
+  }
+  return out;
+}
+
+function blobToDataUrl(blob: Blob): Promise<string | null> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(blob);
+  });
 }
 
 async function nativePhoto(source: PhotoSource): Promise<string | null> {
@@ -232,27 +262,23 @@ async function nativePhoto(source: PhotoSource): Promise<string | null> {
   return photo.dataUrl ?? null;
 }
 
-function filePickerPhoto(): Promise<string | null> {
+function filePickerPhotos(multiple: boolean): Promise<(string | null)[]> {
   return new Promise((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
+    input.multiple = multiple;
     let picked = false;
     input.onchange = () => {
       picked = true;
-      const file = input.files?.[0];
-      if (!file) return resolve(null);
-      const reader = new FileReader();
-      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(file);
+      void Promise.all([...(input.files ?? [])].map(blobToDataUrl)).then(resolve);
     };
     // Zrušený dialog neohlásí nic, takže by promise visel navždy. Pojistka
     // po návratu fokusu ho ukončí - jen když `onchange` nepřišel, čtení
     // velké fotky trvá déle než 800 ms.
     window.addEventListener(
       "focus",
-      () => setTimeout(() => !picked && resolve(null), 800),
+      () => setTimeout(() => !picked && resolve([]), 800),
       { once: true },
     );
     input.click();

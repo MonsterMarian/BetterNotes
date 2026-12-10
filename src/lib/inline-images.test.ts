@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   insertImageMarker,
+  insertImageMarkers,
   referencedImages,
   removeImageMarker,
   renameImageMarkers,
@@ -91,5 +92,24 @@ describe("renameImageMarkers", () => {
   it("přejmenuje jen fotky z mapy, popisek nechá", () => {
     const renamed = new Map([["a.jpg", "b.jpg"]]);
     expect(renameImageMarkers("x\n![popis](a.jpg)\n![](c.jpg)", renamed)).toBe("x\n![popis](b.jpg)\n![](c.jpg)");
+  });
+});
+describe("víc fotek najednou", () => {
+  it("jdou pod sebe v pořadí výběru a kurzor skončí pod poslední", () => {
+    const r = insertImageMarkers("nahoředole", ["a.jpg", "b.jpg"], 6);
+
+    expect(r.text).toBe("nahoře\n![](a.jpg)\n![](b.jpg)\ndole");
+    expect(r.text.slice(r.caret)).toBe("dole");
+  });
+
+  it("bez kurzoru se připojí na konec", () => {
+    const r = insertImageMarkers("text", ["a.jpg", "b.jpg"]);
+
+    expect(r.text).toBe("text\n![](a.jpg)\n![](b.jpg)\n");
+    expect(r.caret).toBe(r.text.length);
+  });
+
+  it("jedna fotka dá totéž co insertImageMarker", () => {
+    expect(insertImageMarkers("prvnídruhý", ["a.jpg"], 5).text).toBe(insertImageMarker("prvnídruhý", "a.jpg", 5));
   });
 });

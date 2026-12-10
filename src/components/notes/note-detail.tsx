@@ -31,8 +31,8 @@ import {
 } from "@/lib/checklist";
 import { dayTitle } from "@/lib/date";
 import { createHistory, recordEdit, redoEdit, undoEdit, type EditSnapshot } from "@/lib/history";
-import { capturePhoto, deleteImage, type PhotoSource } from "@/lib/images";
-import { imageMarker, insertImageMarker, removeImageMarker, trailingImages } from "@/lib/inline-images";
+import { capturePhotos, deleteImage, deleteImages, type PhotoSource } from "@/lib/images";
+import { insertImageMarkers, removeImageMarker, trailingImages } from "@/lib/inline-images";
 import { haptic } from "@/lib/native";
 import { getPrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
@@ -126,19 +126,17 @@ export function NoteDetail({
       if (photoBusy.current) return;
       photoBusy.current = true;
       try {
-        const name = await capturePhoto(source);
-        if (!name) return;
+        const names = await capturePhotos(source);
+        if (!names.length) return;
         // Poznámka se mohla během focení změnit - bere se ta nejnovější.
         const current = noteRef.current;
-        if (!current) return void deleteImage(name);
+        if (!current) return void deleteImages(names);
         haptic("success");
         // Značka + položka v `images` jdou vždycky spolu (I5).
-        const text = insertImageMarker(current.text, name, caretRef.current ?? undefined);
-        update(current.id, { images: [...current.images, name], text });
+        const { text, caret: after } = insertImageMarkers(current.text, names, caretRef.current ?? undefined);
+        update(current.id, { images: [...current.images, ...names], text });
         // Historie by uměla vrátit text bez fotky a pak zpět značku bez souboru.
         setHistory(createHistory());
-        const marker = imageMarker(name);
-        const after = Math.min(text.indexOf(marker) + marker.length + 1, text.length);
         caretRef.current = after;
         selRef.current = null;
         pendingSel.current = { start: after, end: after };

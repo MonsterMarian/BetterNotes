@@ -85,6 +85,24 @@ export function insertImageMarker(text: string, name: string, at?: number): stri
   return `${before}${marker}${after}`;
 }
 
+/**
+ * Víc fotek najednou: jdou pod sebe v pořadí výběru od místa `at`.
+ * `caret` je pozice za poslední fotkou (na začátku řádku pod ní).
+ */
+export function insertImageMarkers(
+  text: string,
+  names: string[],
+  at?: number,
+): { text: string; caret: number } {
+  let pos = at;
+  for (const name of names) {
+    text = insertImageMarker(text, name, pos);
+    const marker = imageMarker(name);
+    pos = text.indexOf(marker) + marker.length;
+  }
+  return { text, caret: Math.min((pos ?? text.length) + 1, text.length) };
+}
+
 /** Odebere všechny značky odkazující na fotku - používá se při jejím smazání. */
 export function removeImageMarker(text: string, name: string): string {
   const out = text.replace(MARKER, (whole, _alt: string, target: string) =>
