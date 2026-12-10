@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { highlightLine, parseInline, parseMarkdown } from "./markdown";
+import { highlightLine, linkLabel, parseInline, parseMarkdown } from "./markdown";
 import { formatStats, textStats } from "./text-stats";
 
 describe("parseMarkdown", () => {
@@ -145,5 +145,15 @@ describe("textStats a formatStats", () => {
   it("doba čtení až od 150 slov", () => {
     expect(formatStats(textStats("slovo ".repeat(312)))).toBe("312 slov · 2 min čtení");
     expect(formatStats(textStats("slovo ".repeat(149)))).toBe("149 slov");
+  });
+});
+
+describe("linkLabel", () => {
+  it("zkrátí adresu na doménu a cestu", () => {
+    expect(linkLabel("https://www.github.com/MonsterMarian/BetterNotes/")).toBe("github.com/MonsterMarian/BetterNotes");
+    expect(linkLabel("https://youtube.com/watch?v=abc")).toBe("youtube.com/watch");
+    expect(linkLabel("https://a.cz/%C4%8Dlanek")).toBe("a.cz/članek");
+    expect(linkLabel(`https://a.cz/${"x".repeat(60)}`)).toHaveLength(40);
+    expect(linkLabel("https://%")).toBe("https://%");
   });
 });

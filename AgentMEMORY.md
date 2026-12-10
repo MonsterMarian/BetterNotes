@@ -1,6 +1,6 @@
 # AgentMEMORY — BetterNotes
 
-Aktualizováno: 2026-12-10 12:40
+Aktualizováno: 2026-12-10 14:52
 
 ## Cíl repa
 Offline zápisník na Android (Next.js export + Capacitor). Poznámky v telefonu, checklisty
@@ -17,6 +17,7 @@ přes OTA (bez přeinstalace APK).
   `{ version: 2, notes: [...] }` a obnovit stránku.
 
 ## Hotovo
+- 2026-12-10: odkaz ve čtení poznámky je čip `doména/cesta ↗` (`linkLabel` v `markdown.ts`), celá adresa v `title`. Odkaz nemá `data-from` (popisek je kratší než zdroj). V editoru (zrcadlo) zůstává celá URL - musí sedět znak po znaku. Stejné pravidlo má web /bn (`slashunderscore/src/bn/notes.ts`). Past: v `markdown.ts` je konstanta `URL` (regex), vestavěné URL jen přes `globalThis.URL`. V telefonu NEOVĚŘENO (jen dev server 390 px).
 - 2026-12-10: synchronizace stála na „new row violates row-level security policy“ - fotky se nahrávaly s `upsert: true`, bucket `note-images` nemá UPDATE policy, takže znovu odeslaná poznámka s fotkou zastavila celý sync. Teď bez upsertu a duplikát (409) = nahráno (jméno fotky je jedinečné, obsah se nemění). DB policy beze změny.
 - 2026-12-10: z galerie jde vybrat víc obrázků najednou (dřív jen jeden). V telefonu `Camera.pickImages` (zastaralé, ale umí ho i starší APK; `chooseFromGallery` je až od pluginu 8.1), fotka se čte přes `fetch(webPath)`; v prohlížeči `input.multiple`. Fotky jdou pod sebe v pořadí výběru (`insertImageMarkers`). Vyfotit = dál jedna. V telefonu NEOVĚŘENO.
 - 2026-11-18: přestavba ve stylu systémových Poznámek (Xiaomi): kompaktní karty v seznamu
@@ -60,3 +61,4 @@ přes OTA (bez přeinstalace APK).
 - 2026-12-09 11:12 — „oprav všude, kde jde napsat obří string, před/po screenshoty“ → 4 pole opravená (nadpis, psaní nadpisu, hledání, e-mail), 4 beze změny. OTA 2026.12.09.10.11
 - 2026-12-10 10:10 — „dřív šel nahrát jen jeden obrázek“ → víc fotek z galerie najednou, OTA 2026.12.10.09.09
 - 2026-12-10 12:40 — „pořád píše jen v tomhle zařízení“ → banner už v telefonu není (verze 09.09 běží), ale sync padal na RLS u fotek; opraveno, OTA 2026.12.10.11.39
+- 2026-12-10 14:52 — „při zadání https ať to něco udělá a líp se to formátuje“ → odkazy jako klikací čipy s krátkým popiskem, OTA 2026.12.10.13.51

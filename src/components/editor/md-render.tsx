@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Check } from "lucide-react";
-import { parseInline, parseMarkdown, type MdBlock } from "@/lib/markdown";
+import { linkLabel, parseInline, parseMarkdown, type MdBlock } from "@/lib/markdown";
 import { cn } from "@/lib/utils";
 
 /**
@@ -56,10 +56,11 @@ function Inline({ text, base, onOpenTag }: { text: string; base: number; onOpenT
             return <code key={i} data-from={t.from} className="md-code">{t.text}</code>;
           case "link":
             return (
+              // Bez data-from: popisek je kratší než zdroj a klepnutí stejně otevře odkaz.
               <a
                 key={i}
-                data-from={t.from}
                 href={t.href}
+                title={t.href}
                 className="md-link"
                 onClick={(e) => {
                   e.preventDefault();
@@ -67,7 +68,7 @@ function Inline({ text, base, onOpenTag }: { text: string; base: number; onOpenT
                   window.open(t.href, "_blank");
                 }}
               >
-                {t.text}
+                {linkLabel(t.href)}
               </a>
             );
           case "tag":

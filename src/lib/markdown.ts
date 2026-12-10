@@ -161,6 +161,17 @@ function spans(text: string, base: number): Span[] {
   return out;
 }
 
+/** Krátký popisek odkazu ve čtení: doména bez www + cesta, bez dotazu; dlouhé zkrátí. */
+export function linkLabel(href: string, max = 40): string {
+  try {
+    const url = new globalThis.URL(href); // `URL` je v tomhle souboru regex odkazu
+    const label = url.hostname.replace(/^www\./, "") + decodeURI(url.pathname).replace(/\/$/, "");
+    return label.length > max ? `${label.slice(0, max - 1)}…` : label;
+  } catch {
+    return href;
+  }
+}
+
 /** Kusy řádku pro vykreslení; `from` je absolutní pozice prvního viditelného znaku. */
 export function parseInline(text: string, base = 0): MdInline[] {
   return spans(text, base).map(({ start: _s, end: _e, ...token }) => token as MdInline);

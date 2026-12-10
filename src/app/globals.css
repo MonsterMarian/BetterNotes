@@ -510,9 +510,23 @@
   }
 
   .md-link {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: bottom;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--surface-highest);
     color: var(--primary);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    font-weight: 500;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .md-link::after {
+    content: " ↗";
+    opacity: 0.6;
   }
 
   .md-tag {
