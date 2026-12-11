@@ -12,7 +12,7 @@
  * Poznámka počká ve frontě, dokud si ji `tools/sync-pull.mjs` nevyzvedne.
  */
 import { imageBlob, readImage, storeImage } from "./images";
-import { friendlyError, IMAGES_BUCKET, NOTES_TABLE, supabase } from "./supabase";
+import { friendlyError, IMAGES_BUCKET, NETWORK_ERROR, NOTES_TABLE, supabase } from "./supabase";
 import type { Note } from "./types";
 import { isEmptyNote, noteTitle } from "./notes";
 
@@ -402,6 +402,7 @@ export async function syncNotes(
     return;
   }
   running = true;
+  window.clearTimeout(retryTimer);
   try {
     do {
       again = false;
@@ -410,6 +411,20 @@ export async function syncNotes(
   } finally {
     running = false;
   }
+  // Událost `online` ve WebView chodí nespolehlivě a "Wi-Fi bez internetu" ji nespustí vůbec.
+  const offline = status.kind === "error" && (status.message === NETWORK_ERROR || navigator.onLine === false);
+  if (offline && hasUnsent(getNotes())) {
+    retryTimer = window.setTimeout(() => void syncNotes(getNotes, apply), OFFLINE_RETRY_MS);
+  }
+}
+
+const OFFLINE_RETRY_MS = 5_000;
+let retryTimer: number | undefined;
+
+/** Je v telefonu něco, co databáze ještě nemá (nová, upravená nebo smazaná poznámka)? */
+function hasUnsent(notes: Note[]): boolean {
+  const sent = readSent();
+  return notesToSend(notes, sent).length > 0 || removedIds(notes, sent).length > 0;
 }
 
 async function syncOnce(
@@ -417,9 +432,10 @@ async function syncOnce(
   apply: (upsert: Note[], remove: string[]) => void,
 ): Promise<void> {
   const db = supabase();
-  const { data } = await db.auth.getSession();
+  // Prošlé přihlášení se bez sítě neobnoví - to je chyba spojení, ne odhlášení.
+  const { data, error: sessionError } = await db.auth.getSession();
   const userId = data.session?.user.id;
-  if (!userId) return setStatus(OFF);
+  if (!userId) return setStatus(sessionError ? { kind: "error", message: friendlyError(sessionError) } : OFF);
 
   setStatus({ kind: "syncing" });
   try {

@@ -89,6 +89,8 @@ export function supabase(): SupabaseClient {
   return client;
 }
 
+export const NETWORK_ERROR = "Nepovedlo se spojit se serverem. Je telefon online?";
+
 /** Hláška, kterou má smysl ukázat uživateli. */
 export function friendlyError(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
@@ -99,8 +101,6 @@ export function friendlyError(err: unknown): string {
   if (/Email not confirmed/i.test(message)) {
     return "E-mail není potvrzený - mrkni do schránky na odkaz od Supabase.";
   }
-  if (/fetch|network|Failed to fetch/i.test(message)) {
-    return "Nepovedlo se spojit se serverem. Je telefon online?";
-  }
+  if (/fetch|network|load failed/i.test(message)) return NETWORK_ERROR;
   return message.slice(0, 160);
 }

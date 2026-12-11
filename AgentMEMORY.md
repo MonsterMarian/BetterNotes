@@ -1,6 +1,6 @@
 # AgentMEMORY — BetterNotes
 
-Aktualizováno: 2026-12-10 14:52
+Aktualizováno: 2026-12-11 14:05
 
 ## Cíl repa
 Offline zápisník na Android (Next.js export + Capacitor). Poznámky v telefonu, checklisty
@@ -17,6 +17,7 @@ přes OTA (bez přeinstalace APK).
   `{ version: 2, notes: [...] }` a obnovit stránku.
 
 ## Hotovo
+- 2026-12-11: offline změny odejdou hned po připojení: `syncNotes` po chybě sítě (`NETWORK_ERROR` ze `supabase.ts`) a s neodeslanými poznámkami zkouší znovu každých 5 s; prošlé přihlášení bez sítě je chyba spojení, ne odhlášení. OTA 2026.12.11.14.00. V telefonu NEOVĚŘENO.
 - 2026-12-10: odkaz ve čtení poznámky je čip `doména/cesta ↗` (`linkLabel` v `markdown.ts`), celá adresa v `title`. Odkaz nemá `data-from` (popisek je kratší než zdroj). V editoru (zrcadlo) zůstává celá URL - musí sedět znak po znaku. Stejné pravidlo má web /bn (`slashunderscore/src/bn/notes.ts`). Past: v `markdown.ts` je konstanta `URL` (regex), vestavěné URL jen přes `globalThis.URL`. V telefonu NEOVĚŘENO (jen dev server 390 px).
 - 2026-12-10: synchronizace stála na „new row violates row-level security policy“ - fotky se nahrávaly s `upsert: true`, bucket `note-images` nemá UPDATE policy, takže znovu odeslaná poznámka s fotkou zastavila celý sync. Teď bez upsertu a duplikát (409) = nahráno (jméno fotky je jedinečné, obsah se nemění). DB policy beze změny.
 - 2026-12-10: z galerie jde vybrat víc obrázků najednou (dřív jen jeden). V telefonu `Camera.pickImages` (zastaralé, ale umí ho i starší APK; `chooseFromGallery` je až od pluginu 8.1), fotka se čte přes `fetch(webPath)`; v prohlížeči `input.multiple`. Fotky jdou pod sebe v pořadí výběru (`insertImageMarkers`). Vyfotit = dál jedna. V telefonu NEOVĚŘENO.
