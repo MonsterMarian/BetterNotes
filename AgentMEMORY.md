@@ -1,6 +1,6 @@
 # AgentMEMORY — BetterNotes
 
-Aktualizováno: 2026-12-11 14:05
+Aktualizováno: 2026-12-17 20:15
 
 ## Cíl repa
 Offline zápisník na Android (Next.js export + Capacitor). Poznámky v telefonu, checklisty
@@ -17,6 +17,7 @@ přes OTA (bez přeinstalace APK).
   `{ version: 2, notes: [...] }` a obnovit stránku.
 
 ## Hotovo
+- 2026-12-17 — Živé aktualizace spolehlivěji: po nepovedeném startu se vrátí web z APK (dřív prázdná obrazovka), vadný balík se znovu nestahuje, staré balíky se mažou, nasazuje se až po minutě mimo appku, soubory s písmy a obrázky chodí v base64. Vlastní adresa aktualizací zrušená. Testy `live-update.phone.test.ts` (telefon v paměti).
 - 2026-12-11: offline změny odejdou hned po připojení: `syncNotes` po chybě sítě (`NETWORK_ERROR` ze `supabase.ts`) a s neodeslanými poznámkami zkouší znovu každých 5 s; prošlé přihlášení bez sítě je chyba spojení, ne odhlášení. OTA 2026.12.11.14.00. V telefonu NEOVĚŘENO.
 - 2026-12-10: odkaz ve čtení poznámky je čip `doména/cesta ↗` (`linkLabel` v `markdown.ts`), celá adresa v `title`. Odkaz nemá `data-from` (popisek je kratší než zdroj). V editoru (zrcadlo) zůstává celá URL - musí sedět znak po znaku. Stejné pravidlo má web /bn (`slashunderscore/src/bn/notes.ts`). Past: v `markdown.ts` je konstanta `URL` (regex), vestavěné URL jen přes `globalThis.URL`. V telefonu NEOVĚŘENO (jen dev server 390 px).
 - 2026-12-10: synchronizace stála na „new row violates row-level security policy“ - fotky se nahrávaly s `upsert: true`, bucket `note-images` nemá UPDATE policy, takže znovu odeslaná poznámka s fotkou zastavila celý sync. Teď bez upsertu a duplikát (409) = nahráno (jméno fotky je jedinečné, obsah se nemění). DB policy beze změny.
@@ -63,3 +64,4 @@ přes OTA (bez přeinstalace APK).
 - 2026-12-10 10:10 — „dřív šel nahrát jen jeden obrázek“ → víc fotek z galerie najednou, OTA 2026.12.10.09.09
 - 2026-12-10 12:40 — „pořád píše jen v tomhle zařízení“ → banner už v telefonu není (verze 09.09 běží), ale sync padal na RLS u fotek; opraveno, OTA 2026.12.10.11.39
 - 2026-12-10 14:52 — „při zadání https ať to něco udělá a líp se to formátuje“ → odkazy jako klikací čipy s krátkým popiskem, OTA 2026.12.10.13.51
+- 2026-12-17 20:15 — „ať se to vždycky stahuje z GitHubu, u všech Android appek“ → opravy živých aktualizací výš; 245 testů, tsc OK, OTA 2026.12.17.15.18. Na telefonu NEOVĚŘENO.

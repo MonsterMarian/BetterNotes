@@ -91,8 +91,8 @@ Vyrobí `ota/bundle-<verze>.json` (celá appka v jednom souboru) a
 stáhne manifest, porovná verzi a když je novější, stáhne balík a nasadí ho
 **při dalším otevření**.
 
-Nasazuje se schválně až při dalším startu: přepnutí za běhu by uživateli zmizela
-obrazovka pod rukama.
+Nasazuje se při startu nebo po aspoň minutě mimo appku. Za běhu ani po krátkém
+odskoku (výběr souboru) ne, uživateli by zmizela rozdělaná věc.
 
 **Číslo verze musí sedět mezi webem a manifestem.** `scripts/release.mjs` proto
 staví web sám a předává mu verzi přes `NEXT_PUBLIC_BUNDLE_VERSION` — kdyby se
@@ -114,10 +114,10 @@ soubor `.apk.idsig`.
 
 ### Když se něco pokazí
 
-Pojistka na rozbitý balík běží sama: krátký skript v `<head>` (viz `src/app/layout.tsx`)
-si při nasazení balíku poznamená, že se startuje. Když appka do deseti vteřin
-nenaběhne a značku nesmaže, skript se sám vrátí k verzi z APK. Je schválně mimo
-kód appky — rozbitý balík by ho jinak vůbec nespustil.
+Balík, který appku položí, řeší `RESCUE_SCRIPT` v `src/lib/live-update.ts`,
+který běží v `<head>` dřív než appka. Když appka do deseti
+vteřin na očích nenaběhne, vrátí se verze z APK a rozbitý balík se už nestáhne,
+čeká se na novější.
 
 ### Data při aktualizaci
 
